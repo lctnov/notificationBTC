@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTC Alert</title>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <!-- <div class="logo-icon">BTC</div> -->
+     <img
+      src="btc.png"
+      alt="BTC Logo"
+      class="logo-icon"
+    />
+    <div>
+      <div class="logo-name">Price Alert</div>
+      <div class="logo-sub">BINANCE · USDT</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-dot" id="liveDot"></div>
+    <button class="btn-refresh" id="btnRefresh" title="Refresh ngay">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- PRICE -->
+<div class="price-block" id="priceBlock">
+  <div class="price-label">BTC / USDT — SPOT</div>
+  <div class="price-row">
+    <div class="price-value" id="priceValue">$--,---</div>
+    <div class="price-badge" id="priceBadge">+0.00%</div>
+  </div>
+  <div class="price-time" id="priceTime">—</div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat-item">
+    <div class="stat-label">24H HIGH</div>
+    <div class="stat-value high" id="statHigh">—</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">24H LOW</div>
+    <div class="stat-value low" id="statLow">—</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">VOL (B)</div>
+    <div class="stat-value" id="statVol">—</div>
+  </div>
+</div>
+
+<!-- SPARKLINE -->
+<div class="chart-wrap">
+  <div class="chart-label">PRICE — 60 TICKS</div>
+  <canvas id="sparkline" width="328" height="40"></canvas>
+</div>
+
+<!-- TRADE ALERT -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">TRADE ALERT</div>
+    <span class="badge badge-neutral" id="tradeBadge">NO TRADE</span>
+  </div>
+
+  <!-- Form -->
+  <div id="tradeForm">
+    <div class="dir-tabs">
+      <div class="dir-tab active-long" id="tabLong">▲ LONG</div>
+      <div class="dir-tab"             id="tabShort">▼ SHORT</div>
+    </div>
+    <div class="input-row">
+      <div class="input-group entry">
+        <label>ENTRY</label>
+        <input type="number" id="inputEntry" placeholder="94000" />
+      </div>
+      <div class="input-group tp">
+        <label>TP</label>
+        <input type="number" id="inputTP" placeholder="96000" />
+      </div>
+      <div class="input-group sl">
+        <label>SL</label>
+        <input type="number" id="inputSL" placeholder="92000" />
+      </div>
+    </div>
+    <!-- R:R indicator -->
+    <div class="rr-strip" id="rrStrip">
+      <span class="rr-val" id="rrVal">1:1.00</span>
+      <span class="rr-hint" id="rrHint">— acceptable</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn-set"   id="btnSet">SET ALERT</button>
+      <button class="btn-clear" id="btnClear" title="Xóa">✕</button>
+    </div>
+    <div class="flash-msg" id="flashMsg"></div>
+  </div>
+
+  <!-- Active trade display -->
+  <div id="activeTrade" style="display:none">
+    <div class="trade-card">
+      <div class="trade-card-header">
+        <span class="trade-direction long" id="tradeDir">LONG</span>
+        <span class="trade-set-at"         id="tradeSetAt">—</span>
+      </div>
+      <div class="trade-levels">
+        <!-- Entry row (price cursor) -->
+        <div class="level-row">
+          <span class="level-label" style="color:var(--amber)">ENT</span>
+          <div class="level-bar-track">
+            <div class="level-bar-cursor" id="priceCursor" style="left:50%"></div>
+          </div>
+          <span class="level-value entry" id="tradeEntryVal">—</span>
+        </div>
+        <!-- TP row -->
+        <div class="level-row">
+          <span class="level-label tp">TP</span>
+          <div class="level-bar-track">
+            <div class="level-bar-fill tp" id="tpBarFill" style="width:0%"></div>
+          </div>
+          <span class="level-value tp" id="tradeTPVal">—</span>
+        </div>
+        <!-- SL row -->
+        <div class="level-row">
+          <span class="level-label sl">SL</span>
+          <div class="level-bar-track">
+            <div class="level-bar-fill sl" id="slBarFill" style="width:0%"></div>
+          </div>
+          <span class="level-value sl" id="tradeSLVal">—</span>
+        </div>
+      </div>
+      <!-- Unrealized PnL -->
+      <div class="pnl-row">
+        <span class="pnl-label">UNREALIZED PnL</span>
+        <span class="pnl-value" id="pnlValue">+0.00%</span>
+      </div>
+    </div>
+    <div class="btn-close-trade">
+      <button class="btn-clear" id="btnCloseTrade" style="font-size:10px;padding:5px 10px">
+        CLOSE TRADE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="settings-row">
+  <span class="settings-label">Interval</span>
+  <div class="interval-ctrl">
+    <select id="intervalSelect">
+      <option value="1">1 min</option>
+      <option value="2">2 min</option>
+      <option value="5">5 min</option>
+      <option value="10">10 min</option>
+    </select>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="popup.js"></script>
+</body>
+</html>

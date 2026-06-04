@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "BTC Price Alert",
+  "version": "1.0.0",
+  "description": "Theo dõi giá Bitcoin theo thời gian thực và nhận thông báo khi giá thay đổi",
+  "permissions": [
+    "notifications",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.binance.com/*",
+    "https://api.coingecko.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "btc.png",
+      "48": "btc.png",
+      "128": "btc.png"
+    }
+  },
+  "icons": {
+    "16": "btc.png",
+    "48": "btc.png",
+    "128": "btc.png"
+  }
+}
